@@ -4,8 +4,7 @@
 # (cópialo de la respuesta del primer POST).
 
 @baseUrl = http://localhost:3000/api
-@projectId = project-75b3b9b6-7dc4-4b25-96bd-842569bdb948
-
+@projectId = project-aa809c80-83bf-4052-9598-ced6175c92df
 ### 1. Crear un proyecto → 201
 POST {{baseUrl}}/projects
 Content-Type: application/json
@@ -41,3 +40,96 @@ Content-Type: application/json
 
 ### 8. Borrar → 204 (y después la petición 5 debe dar 404)
 DELETE {{baseUrl}}/projects/{{projectId}}
+
+
+# =====================================================================
+# TAREAS Y SUBTAREAS
+# =====================================================================
+# Cambia @taskId por el id que devuelva la petición 9 y @subtaskId por el de la 15.
+# Para la 10 necesitas un @projectId que exista (crea uno con la petición 1).
+
+@taskId = PEGA-AQUI-UN-ID-DE-TAREA
+@subtaskId = PEGA-AQUI-UN-ID-DE-SUBTAREA
+
+### 9. Crear una tarea sin proyecto → 201 con progress: 0
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Práctica 2 de DAW",
+  "description": "Formulario con validación en JavaScript",
+  "dueDate": "2026-12-15T23:59:00Z",
+  "submissionLink": "https://campusvirtual.usc.gal"
+}
+
+### 10. Crear una tarea dentro de un proyecto → 201
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{ "title": "Memoria de la práctica", "dueDate": "2026-12-10", "projectId": "{{projectId}}" }
+
+### 11. Crear sin título → 400
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{ "dueDate": "2026-12-15" }
+
+### 12. Crear con fecha inválida → 400
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{ "title": "Mal", "dueDate": "mañana" }
+
+### 13. Crear con un proyecto que no existe → 400
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{ "title": "Mal", "dueDate": "2026-12-15", "projectId": "no-existe" }
+
+### 14. Listar → 200, ordenadas por fecha de entrega (la del 10 de diciembre primero)
+GET {{baseUrl}}/tasks
+
+### 15. Añadir subtareas a la tarea (lánzala 3 veces cambiando el título) → 201
+POST {{baseUrl}}/tasks/{{taskId}}/subtasks
+Content-Type: application/json
+
+{ "title": "Maquetar el HTML" }
+
+### 16. Subtarea con peso → 201
+POST {{baseUrl}}/tasks/{{taskId}}/subtasks
+Content-Type: application/json
+
+{ "title": "Validación en JavaScript", "weight": 3 }
+
+### 17. Subtarea con peso inválido → 400
+POST {{baseUrl}}/tasks/{{taskId}}/subtasks
+Content-Type: application/json
+
+{ "title": "Mal", "weight": -1 }
+
+### 18. Marcar una subtarea como hecha → 200 con completedAt
+PATCH {{baseUrl}}/subtasks/{{subtaskId}}
+Content-Type: application/json
+
+{ "completed": true }
+
+### 19. Ver el detalle de la tarea → 200 con subtasks y el progress actualizado
+GET {{baseUrl}}/tasks/{{taskId}}
+
+### 20. Desmarcar la subtarea → 200 sin completedAt (y el progress vuelve a bajar)
+PATCH {{baseUrl}}/subtasks/{{subtaskId}}
+Content-Type: application/json
+
+{ "completed": false }
+
+### 21. Quitar la tarea de su proyecto → 200 sin projectId
+PATCH {{baseUrl}}/tasks/{{taskId}}
+Content-Type: application/json
+
+{ "projectId": null }
+
+### 22. Borrar la subtarea → 204
+DELETE {{baseUrl}}/subtasks/{{subtaskId}}
+
+### 23. Borrar la tarea → 204 (y sus subtareas desaparecen con ella)
+DELETE {{baseUrl}}/tasks/{{taskId}}

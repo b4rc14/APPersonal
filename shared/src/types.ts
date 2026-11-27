@@ -24,3 +24,7 @@ export type Project = {
   name: string;
   color: string;
 };
+
+export type TaskSummary = Task & { progress: number };
+
+export type TaskDetail = TaskSummary & { subtasks: Subtask[] };
