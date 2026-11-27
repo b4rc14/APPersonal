@@ -85,13 +85,23 @@ La IA no calcula el progreso: crea y marca subtareas a partir de lo que le cuent
 - **MCP con otras IAs**: el servidor es el mismo para cualquier cliente compatible, pero el soporte depende de cada app de IA (Claude: conectores propios; ChatGPT: solo MCP remoto, en Developer Mode y con OAuth 2.1 + Dynamic Client Registration; la app de consumo de Gemini no admite conectores propios).
 - **Alojamiento del backend**: en local durante el desarrollo. Para tener los mismos datos en varios dispositivos se despliega en el servidor de casa (expuesto de forma segura con Cloudflare Tunnel o Tailscale, sin abrir puertos) o en un plan gratuito de **Render** (backend; se duerme tras ~15 min sin tráfico) + **Neon** (PostgreSQL gratuito). Railway y Fly.io ya no tienen plan gratuito real para cuentas nuevas (revisado en noviembre de 2026).
 - **Modelo de datos preparado para varios usuarios desde v1**: cada tarea y cada proyecto tienen un usuario dueño, aunque al principio solo exista yo. Así, abrirla a otras personas más adelante (cuentas + OAuth + MCP remoto) no obliga a migrar la base de datos.
-- **Uso por otras personas**: primero mediante _self-hosting_ (cada uno ejecuta su copia con sus datos; repo público con licencia MIT, todo lo configurable en `.env`, instrucciones de instalación). Más adelante, si tiene sentido, versión multiusuario en la nube.
+- **Uso por otras personas (etapas 2 y 3)**: primero mediante _self-hosting_ (cada uno ejecuta su copia con sus datos; repo público con licencia MIT, todo lo configurable en `.env`, instrucciones de instalación). Más adelante, si tiene sentido, versión multiusuario en la nube.
 - **Sin coste extra en IA.** Usar el conector MCP desde Claude entra en la suscripción y gasta de los límites de uso normales. Que la app llame a Claude por su cuenta (API de Anthropic) se paga por token aparte, así que **las primeras versiones no usan la API**: toda la inteligencia ocurre en el chat.
 - Transporte MCP: **Streamable HTTP**. SSE puede quedar obsoleto.
 
 ---
 
 ## 🗺️ Hoja de ruta
+
+El desarrollo va en **tres etapas**:
+
+1. **Uso personal** (v1–v5): todas las funciones, pensadas para que me funcionen a mí. Sin login ni cuentas: todo pertenece a un único usuario local. Se cierra cuando la lógica, la estética y el funcionamiento estén como quiero.
+2. **Amigos y familia**: cuentas de usuario y login, separación de datos por usuario y forma de usarla sin instalar nada técnico (self-hosting sencillo o despliegue). Objetivo: comprobar que es útil de verdad para otras personas.
+3. **Público general**: solo si la etapa anterior demuestra que interesa.
+
+Aunque la etapa 1 es solo para mí, el código queda preparado para la 2: todos los datos llevan `ownerId` y el usuario actual se obtiene en un único sitio de la API (`getCurrentUserId`), que hoy devuelve siempre el usuario local.
+
+### Etapa 1 — Uso personal
 
 | Fase       | Contenido                                                                                                                                    | Estado       |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -100,7 +110,7 @@ La IA no calcula el progreso: crea y marca subtareas a partir de lo que le cuent
 | **v3**     | App de escritorio con **Tauri** + notificaciones del sistema de entregas próximas                                                             | ⬜ Pendiente |
 | **v4**     | Importación automática de entregas desde el Campus Virtual de la USC (Moodle exporta el calendario en **iCal**)                              | ⬜ Pendiente |
 | **v5**     | App móvil (Tauri 2 o Expo) con los mismos datos                                                                                              | ⬜ Pendiente |
-| **Futuro** | Estimación del tiempo restante y aviso de tareas en riesgo, interfaz visual dentro del chat (extensión de UI para MCP), soporte probado con otros modelos y versión multiusuario en la nube | ⬜ Pendiente |
+| **Futuro** | Estimación del tiempo restante y aviso de tareas en riesgo, interfaz visual dentro del chat (extensión de UI para MCP) y soporte probado con otros modelos | ⬜ Pendiente |
 
 > ⚠️ Evitar que el alcance crezca sin control: cerrar cada fase del todo antes de empezar la siguiente. Un proyecto está "terminado" cuando se usa a diario y tiene README, demo y tests.
 
@@ -158,3 +168,4 @@ APPersonal/
 - **2026-11-11** — Modelo de datos: "Asignatura" pasa a ser **Proyecto**, creado por el usuario, para no limitar la app a estudiantes; una tarea puede no tener proyecto. El estado se deduce del progreso. Fechas como `string` ISO 8601.
 - **2026-11-11** — **El progreso lo calcula la app a partir de subtareas** (checklist), en lugar de un porcentaje introducido a mano. La IA no calcula el progreso (no ve el trabajo).
 - **2026-11-11** — **Las subtareas las crea la IA** (vía MCP); el usuario puede marcarlas, editarlas, borrarlas y añadir alguna desde la app. Por eso **el MCP se adelanta a la v2** y el escritorio con Tauri pasa a la v3. **La estimación del tiempo restante y el aviso de riesgo salen de la v1** y quedan para "Futuro", cuando la base esté hecha.
+- **2026-11-27** — **Desarrollo en etapas: primero uso personal, después amigos y familia, después público.** En la etapa personal no hay login ni cuentas; el usuario actual sale de `getCurrentUserId` (hoy, un usuario local fijo). Se mantiene `ownerId` en el modelo para no rehacer la base de datos al abrirla a otros.
