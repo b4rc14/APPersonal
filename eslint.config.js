@@ -15,6 +15,16 @@ export default defineConfig(
   // Reglas recomendadas para TypeScript.
   tseslint.configs.recommended,
 
+  // Permite parámetros y variables sin usar si empiezan por "_" (convención para "no lo uso a propósito").
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
+    },
+  },
+
   // Solo para el frontend: reglas de los hooks de React (p. ej. no llamar hooks dentro de un if).
   {
     files: ['web/**/*.{ts,tsx}'],

@@ -1,0 +1,43 @@
+# Peticiones de prueba para la API (extensión "REST Client" de VS Code).
+# Arranca la API con "npm run dev:api" y pulsa "Send Request" encima de cada una.
+# @baseUrl y @projectId son variables: cambia @projectId por un id real
+# (cópialo de la respuesta del primer POST).
+
+@baseUrl = http://localhost:3000/api
+@projectId = project-75b3b9b6-7dc4-4b25-96bd-842569bdb948
+
+### 1. Crear un proyecto → 201
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{ "name": "DAW", "color": "#22c55e" }
+
+### 2. Crear sin nombre → 400
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{ "color": "#22c55e" }
+
+### 3. Intentar colar un id → 201, pero el id NO debe ser "hack"
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{ "name": "Prueba", "id": "hack", "ownerId": "otro-usuario" }
+
+### 4. Listar → 200 con los proyectos creados
+GET {{baseUrl}}/projects
+
+### 5. Ver uno → 200
+GET {{baseUrl}}/projects/{{projectId}}
+
+### 6. Ver uno que no existe → 404
+GET {{baseUrl}}/projects/no-existe
+
+### 7. Cambiar solo el color → 200, el nombre sigue igual
+PATCH {{baseUrl}}/projects/{{projectId}}
+Content-Type: application/json
+
+{ "color": "#ef4444" }
+
+### 8. Borrar → 204 (y después la petición 5 debe dar 404)
+DELETE {{baseUrl}}/projects/{{projectId}}
