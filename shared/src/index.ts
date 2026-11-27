@@ -6,9 +6,7 @@
 export const APP_NAME = 'APPersonal';
 
 // Export data types and functions from other files in this package.
-export {calculateProgress} from './progress';
+export { calculateProgress } from './progress';
 export type { Task, Subtask, Project } from './types';
-
-
 
 // TODO: validaciones comunes que deban cumplirse igual en el frontend y en la API.
