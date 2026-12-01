@@ -1,19 +1,44 @@
 import type { Task } from '@appersonal/shared';
-import { deleteSubtasksByTask } from './subtaskRepository';
+import { db } from '../db';
 
-const tasks: Task[] = [];
 export type TaskChanges = Partial<
   Pick<Task, 'title' | 'description' | 'projectId' | 'dueDate' | 'submissionLink'>
 >;
 
+type TaskRow = {
+  id: string;
+  owner_id: string;
+  title: string;
+  description: string | null;
+  project_id: string | null;
+  creation_date: string;
+  due_date: string;
+  submission_link: string | null;
+};
+
+function toTask(row: TaskRow): Task {
+  return {
+    id: row.id,
+    ownerId: row.owner_id,
+    title: row.title,
+    description: row.description ?? undefined,
+    projectId: row.project_id ?? undefined,
+    creationDate: row.creation_date,
+    dueDate: row.due_date,
+    submissionLink: row.submission_link ?? undefined,
+  };
+}
+
 export function findAllTasks(ownerId: string): Task[] {
-  return tasks
-    .filter((task) => task.ownerId === ownerId)
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const rows = db
+    .prepare('SELECT * FROM tasks WHERE owner_id = ? ORDER BY due_date')
+    .all(ownerId) as TaskRow[];
+  return rows.map(toTask);
 }
 
 export function findTaskById(id: string): Task | undefined {
-  return tasks.find((task) => task.id === id);
+  const row = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id) as TaskRow | undefined;
+  return row ? toTask(row) : undefined;
 }
 
 export function createTask(data: Omit<Task, 'id' | 'creationDate'>): Task {
@@ -22,30 +47,44 @@ export function createTask(data: Omit<Task, 'id' | 'creationDate'>): Task {
     id: crypto.randomUUID(),
     creationDate: new Date().toISOString(),
   };
-  tasks.push(task);
+  db.prepare(
+    `INSERT INTO tasks
+       (id, owner_id, title, description, project_id, creation_date, due_date, submission_link)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    task.id,
+    task.ownerId,
+    task.title,
+    task.description ?? null,
+    task.projectId ?? null,
+    task.creationDate,
+    task.dueDate,
+    task.submissionLink ?? null,
+  );
   return task;
 }
 
 export function updateTask(id: string, changes: TaskChanges): Task | undefined {
-  const index = tasks.findIndex((task) => task.id === id);
-  const oldTask = tasks[index];
+  const oldTask = findTaskById(id);
   if (!oldTask) return undefined;
 
   const updatedTask: Task = { ...oldTask, ...changes };
-  tasks[index] = updatedTask;
+  db.prepare(
+    `UPDATE tasks
+     SET title = ?, description = ?, project_id = ?, due_date = ?, submission_link = ?
+     WHERE id = ?`,
+  ).run(
+    updatedTask.title,
+    updatedTask.description ?? null,
+    updatedTask.projectId ?? null,
+    updatedTask.dueDate,
+    updatedTask.submissionLink ?? null,
+    id,
+  );
   return updatedTask;
 }
 
 export function deleteTask(id: string): boolean {
-  const index = tasks.findIndex((task) => task.id === id);
-  if (index === -1) return false;
-  tasks.splice(index, 1);
-  deleteSubtasksByTask(id);
-  return true;
-}
-
-export function unassignProject(projectId: string): void {
-  for (const task of tasks) {
-    if (task.projectId === projectId) task.projectId = undefined;
-  }
+  const result = db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
+  return result.changes > 0;
 }

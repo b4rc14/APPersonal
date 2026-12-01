@@ -10,6 +10,10 @@ coverage/
 .env.*
 !.env.example
 
+# Base de datos local (tus datos reales: no se suben al repositorio)
+data/
+*.db
+
 # Logs
 *.log
 npm-debug.log*

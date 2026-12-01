@@ -1,60 +1,57 @@
 import type { Project } from '@appersonal/shared';
-const projects: Project[] = [];
-//================================
-// FUNCTIONS RELATED TO PROJECTS
-//================================
-//FUNCTION TO FIND ALL PROJECTS OF AN OWNER GIVEN A USER ID
-//@param ownerId: string - the ID of the user whose projects we want to find
-//returns: Project[] (empty array if the user has no projects)
+import { db } from '../db';
+
+type ProjectRow = {
+  id: string;
+  owner_id: string;
+  name: string;
+  color: string;
+};
+
+function toProject(row: ProjectRow): Project {
+  return { id: row.id, ownerId: row.owner_id, name: row.name, color: row.color };
+}
+
 export function findAllProjects(ownerId: string): Project[] {
-  return projects.filter((project) => project.ownerId === ownerId);
+  const rows = db
+    .prepare('SELECT * FROM projects WHERE owner_id = ? ORDER BY name')
+    .all(ownerId) as ProjectRow[];
+  return rows.map(toProject);
 }
 
-//FUNCTION TO FIND A PROJECT GIVEN A PROJECT ID
-//@param id: string - the ID of the project we want to find
-//returns: Project if the project exists, undefined if it does not exist
 export function findProjectById(id: string): Project | undefined {
-  return projects.find((project) => project.id === id);
+  const row = db.prepare('SELECT * FROM projects WHERE id = ?').get(id) as ProjectRow | undefined;
+  return row ? toProject(row) : undefined;
 }
 
-// FUNCTION TO CREATE A PROJECT AND ASSIGN IT AN ID, ADD IT TO THE ARRAY AND RETURN IT
-//@param data: { ownerId: string; name: string; color: string } - the data of the project we want to create
-// returns: created Project
 export function createProject(data: { ownerId: string; name: string; color: string }): Project {
-  const project: Project = {
-    id: `project-${crypto.randomUUID()}`,
-    ...data,
-  };
-  projects.push(project);
+  const project: Project = { ...data, id: crypto.randomUUID() };
+  db.prepare('INSERT INTO projects (id, owner_id, name, color) VALUES (?, ?, ?, ?)').run(
+    project.id,
+    project.ownerId,
+    project.name,
+    project.color,
+  );
   return project;
 }
 
-// FUNCTION TO UPDATE A PROJECT GIVEN A PROJECT ID AND CHANGES
-//@param id: string - the ID of the project we want to update
-//@param changes: { name?: string; color?: string } - the changes to apply to the project
-// returns: updated Project if the project exists, undefined if it does not exist or it couldn't be updated
 export function updateProject(
   id: string,
   changes: { name?: string; color?: string },
 ): Project | undefined {
-  const index = projects.findIndex((project) => project.id === id);
-  const oldProject = projects[index];
-  if (!oldProject) {
-    return undefined;
-  }
+  const oldProject = findProjectById(id);
+  if (!oldProject) return undefined;
+
   const updatedProject: Project = { ...oldProject, ...changes };
-  projects[index] = updatedProject;
+  db.prepare('UPDATE projects SET name = ?, color = ? WHERE id = ?').run(
+    updatedProject.name,
+    updatedProject.color,
+    id,
+  );
   return updatedProject;
 }
 
-// FUNCTION TO DELETE A PROJECT GIVEN A PROJECT ID
-//@param id: string - the ID of the project we want to delete
-// returns: true if the project was deleted, false if it does not exist or it couldn't be deleted
 export function deleteProject(id: string): boolean {
-  const index = projects.findIndex((project) => project.id === id);
-  if (index === -1) {
-    return false;
-  }
-  projects.splice(index, 1);
-  return true;
+  const result = db.prepare('DELETE FROM projects WHERE id = ?').run(id);
+  return result.changes > 0;
 }

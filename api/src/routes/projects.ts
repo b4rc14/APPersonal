@@ -7,7 +7,6 @@ import {
   findProjectById,
   updateProject,
 } from '../repositories/projectRepository';
-import { unassignProject } from '../repositories/taskRepository';
 
 export const projectsRouter = Router();
 const DEFAULT_COLOR = '#6366f1';
@@ -51,6 +50,5 @@ projectsRouter.patch('/:id', (req, res) => {
 projectsRouter.delete('/:id', (req, res) => {
   const isDeleted = deleteProject(req.params.id);
   if (!isDeleted) return res.status(404).json({ error: 'Project not found' });
-  unassignProject(req.params.id);
   res.status(204).end();
 });

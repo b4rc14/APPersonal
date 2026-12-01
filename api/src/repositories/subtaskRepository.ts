@@ -1,14 +1,36 @@
 import type { Subtask } from '@appersonal/shared';
-const subtasks: Subtask[] = [];
+import { db } from '../db';
+
+type SubtaskRow = {
+  id: string;
+  task_id: string;
+  title: string;
+  position: number;
+  weight: number | null;
+  completed_at: string | null;
+};
+
+function toSubtask(row: SubtaskRow): Subtask {
+  return {
+    id: row.id,
+    taskId: row.task_id,
+    title: row.title,
+    position: row.position,
+    weight: row.weight ?? undefined,
+    completedAt: row.completed_at ?? undefined,
+  };
+}
 
 export function findSubtasksByTask(taskId: string): Subtask[] {
-  return subtasks
-    .filter((subtask) => subtask.taskId === taskId)
-    .sort((a, b) => a.position - b.position);
+  const rows = db
+    .prepare('SELECT * FROM subtasks WHERE task_id = ? ORDER BY position')
+    .all(taskId) as SubtaskRow[];
+  return rows.map(toSubtask);
 }
 
 export function findSubtaskById(id: string): Subtask | undefined {
-  return subtasks.find((subtask) => subtask.id === id);
+  const row = db.prepare('SELECT * FROM subtasks WHERE id = ?').get(id) as SubtaskRow | undefined;
+  return row ? toSubtask(row) : undefined;
 }
 
 export function createSubtask(data: { taskId: string; title: string; weight?: number }): Subtask {
@@ -19,7 +41,9 @@ export function createSubtask(data: { taskId: string; title: string; weight?: nu
     position: findSubtasksByTask(data.taskId).length,
     weight: data.weight,
   };
-  subtasks.push(subtask);
+  db.prepare(
+    'INSERT INTO subtasks (id, task_id, title, position, weight) VALUES (?, ?, ?, ?, ?)',
+  ).run(subtask.id, subtask.taskId, subtask.title, subtask.position, subtask.weight ?? null);
   return subtask;
 }
 
@@ -27,24 +51,20 @@ export function updateSubtask(
   id: string,
   changes: { title?: string; weight?: number; completedAt?: string },
 ): Subtask | undefined {
-  const index = subtasks.findIndex((subtask) => subtask.id === id);
-  const oldSubtask = subtasks[index];
+  const oldSubtask = findSubtaskById(id);
   if (!oldSubtask) return undefined;
 
   const updatedSubtask: Subtask = { ...oldSubtask, ...changes };
-  subtasks[index] = updatedSubtask;
+  db.prepare('UPDATE subtasks SET title = ?, weight = ?, completed_at = ? WHERE id = ?').run(
+    updatedSubtask.title,
+    updatedSubtask.weight ?? null,
+    updatedSubtask.completedAt ?? null,
+    id,
+  );
   return updatedSubtask;
 }
 
 export function deleteSubtask(id: string): boolean {
-  const index = subtasks.findIndex((subtask) => subtask.id === id);
-  if (index === -1) return false;
-  subtasks.splice(index, 1);
-  return true;
-}
-
-export function deleteSubtasksByTask(taskId: string): void {
-  for (let i = subtasks.length - 1; i >= 0; i--) {
-    if (subtasks[i]?.taskId === taskId) subtasks.splice(i, 1);
-  }
+  const result = db.prepare('DELETE FROM subtasks WHERE id = ?').run(id);
+  return result.changes > 0;
 }
