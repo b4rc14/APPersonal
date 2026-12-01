@@ -10,9 +10,8 @@ type SidebarProps = {
   onSelectProject: (projectId: string | null) => void;
   theme: Theme;
   onToggleTheme: () => void;
-  // TODO (6b): AÑADE estas dos props (avisan a App de que se ha pulsado cada botón):
-  //    onNewTask: () => void;
-  //    onNewProject: () => void;
+  onNewTask: () => void;
+  onNewProject: () => void;
 };
 
 export function Sidebar({
@@ -22,9 +21,8 @@ export function Sidebar({
   onSelectProject,
   theme,
   onToggleTheme,
-  // TODO (6b): AÑADE aquí también los dos nombres:
-  //    onNewTask,
-  //    onNewProject,
+  onNewTask,
+  onNewProject,
 }: SidebarProps) {
   return (
     <nav className="sidebar" aria-label="Proyectos">
@@ -33,8 +31,7 @@ export function Sidebar({
         <span>{APP_NAME}</span>
       </div>
 
-      {/* TODO (6b): en el botón de abajo, CAMBIA  disabled  POR  onClick={onNewTask} */}
-      <button type="button" className="button button--primary" disabled>
+      <button type="button" className="button button--primary" onClick={onNewTask}>
         + Nueva tarea
       </button>
 
@@ -69,11 +66,9 @@ export function Sidebar({
           </li>
         ))}
       </ul>
-      {/* TODO (6b): AÑADE aquí el botón de nuevo proyecto (debajo de la lista):
-          <button type="button" className="project-button project-button--new" onClick={onNewProject}>
-            + Nuevo proyecto
-          </button>
-      */}
+      <button type="button" className="project-button project-button--new" onClick={onNewProject}>
+        + Nuevo proyecto
+      </button>
 
       <div className="sidebar__spacer" />
       <ThemeToggle theme={theme} onToggle={onToggleTheme} />

@@ -1,19 +1,20 @@
 import type { Project, TaskDetail } from '@appersonal/shared';
 import { formatFullDate, formatRemaining } from '../utils/dates';
-// TODO (6b): AÑADE este import:
-//    import { AddSubtaskForm } from './AddSubtaskForm';
+import { AddSubtaskForm } from './AddSubtaskForm';
 
 type TaskDetailPanelProps = {
   task: TaskDetail | null;
   project: Project | undefined;
   onToggleSubtask: (subtaskId: string, completed: boolean) => void;
-  // TODO (6b): AÑADE esta prop (Promise<void> porque App espera a que se guarde):
-  //    onAddSubtask: (title: string) => Promise<void>;
+  onAddSubtask: (title: string) => Promise<void>;
 };
 
-// TODO (6b): AÑADE onAddSubtask a la lista de la línea de abajo:
-//    { task, project, onToggleSubtask, onAddSubtask }
-export function TaskDetailPanel({ task, project, onToggleSubtask }: TaskDetailPanelProps) {
+export function TaskDetailPanel({
+  task,
+  project,
+  onToggleSubtask,
+  onAddSubtask,
+}: TaskDetailPanelProps) {
   if (!task) {
     return (
       <section className="task-detail task-detail--empty">
@@ -90,13 +91,7 @@ export function TaskDetailPanel({ task, project, onToggleSubtask }: TaskDetailPa
           ))}
         </ul>
 
-        {/* TODO (6b): SUSTITUYE el botón desactivado de abajo (las 3 líneas) por el formulario:
-            <AddSubtaskForm key={task.id} onAdd={onAddSubtask} />
-            key={task.id}: al cambiar de tarea, React crea un formulario nuevo y el texto
-            que estuvieras escribiendo no se "pasa" a la otra tarea. */}
-        <button type="button" className="button button--dashed" disabled>
-          + Añadir subtarea
-        </button>
+        <AddSubtaskForm key={task.id} onAdd={onAddSubtask} />
       </div>
     </section>
   );

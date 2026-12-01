@@ -1,17 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Project, TaskDetail, TaskSummary } from '@appersonal/shared';
-// TODO (6b): SUSTITUYE la línea de abajo (import de './api/client') por esta, que añade createSubtask:
-//    import {
-//      createSubtask,
-//      getProjects,
-//      getTask,
-//      getTasks,
-//      setSubtaskCompleted,
-//    } from './api/client';
-import { getProjects, getTask, getTasks, setSubtaskCompleted } from './api/client';
-// TODO (6b): AÑADE estos dos imports:
-//    import { NewProjectForm } from './components/NewProjectForm';
-//    import { NewTaskForm } from './components/NewTaskForm';
+import { createSubtask, getProjects, getTask, getTasks, setSubtaskCompleted } from './api/client';
+import { NewProjectForm } from './components/NewProjectForm';
+import { NewTaskForm } from './components/NewTaskForm';
 import { Sidebar } from './components/Sidebar';
 import { TaskDetailPanel } from './components/TaskDetailPanel';
 import { TaskList } from './components/TaskList';
@@ -27,9 +18,7 @@ export function App() {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dataVersion, setDataVersion] = useState(0);
-  // TODO (6b): AÑADE este estado: qué formulario está abierto ('task', 'project' o ninguno).
-  //    const [openForm, setOpenForm] = useState<'task' | 'project' | null>(null);
-
+  const [openForm, setOpenForm] = useState<'task' | 'project' | null>(null);
   const reload = () => setDataVersion((version) => version + 1);
 
   const visibleTasks = selectedProjectId
@@ -85,32 +74,24 @@ export function App() {
       setError('No se ha podido guardar el cambio.');
     }
   }
-
-  // TODO (6b): AÑADE estas tres funciones:
-  //
-  // Añadir una subtarea a la tarea abierta. Igual que handleToggleSubtask.
-  //    async function handleAddSubtask(title: string) {
-  //      if (!activeTaskId) return;
-  //      try {
-  //        await createSubtask(activeTaskId, title);
-  //        reload();
-  //      } catch {
-  //        setError('No se ha podido añadir la subtarea.');
-  //      }
-  //    }
-  //
-  // Cuando se crea una tarea: cerrar el formulario, abrir la tarea nueva y recargar.
-  //    function handleTaskCreated(task: TaskSummary) {
-  //      setOpenForm(null);
-  //      setSelectedTaskId(task.id);
-  //      reload();
-  //    }
-  //
-  //    function handleProjectCreated() {
-  //      setOpenForm(null);
-  //      reload();
-  //    }
-
+  async function handleAddSubtask(title: string) {
+    if (!activeTaskId) return;
+    try {
+      await createSubtask(activeTaskId, title);
+      reload();
+    } catch {
+      setError('No se ha podido añadir la subtarea.');
+    }
+  }
+  function handleTaskCreated(task: TaskSummary) {
+    setOpenForm(null);
+    setSelectedTaskId(task.id);
+    reload();
+  }
+  function handleProjectCreated() {
+    setOpenForm(null);
+    reload();
+  }
   return (
     <div className="app">
       <Sidebar
@@ -120,9 +101,8 @@ export function App() {
         onSelectProject={handleSelectProject}
         theme={theme}
         onToggleTheme={toggleTheme}
-        // TODO (6b): AÑADE estas dos props. Al pulsar cada botón, se abre su formulario:
-        //    onNewTask={() => setOpenForm('task')}
-        //    onNewProject={() => setOpenForm('project')}
+        onNewTask={() => setOpenForm('task')}
+        onNewProject={() => setOpenForm('project')}
       />
       <TaskList
         title={selectedProject?.name ?? 'Todas las tareas'}
@@ -135,24 +115,19 @@ export function App() {
         task={visibleDetail}
         project={projects.find((project) => project.id === visibleDetail?.projectId)}
         onToggleSubtask={handleToggleSubtask}
-        // TODO (6b): AÑADE esta prop:
-        //    onAddSubtask={handleAddSubtask}
+        onAddSubtask={handleAddSubtask}
       />
-      {/* TODO (6b): AÑADE aquí los dos formularios. Solo se pintan si están abiertos
-          (y al cerrarse desaparecen, así la próxima vez empiezan vacíos):
-
-          {openForm === 'task' && (
-            <NewTaskForm
-              projects={projects}
-              defaultProjectId={selectedProjectId}
-              onCreated={handleTaskCreated}
-              onCancel={() => setOpenForm(null)}
-            />
-          )}
-          {openForm === 'project' && (
-            <NewProjectForm onCreated={handleProjectCreated} onCancel={() => setOpenForm(null)} />
-          )}
-      */}
+      {openForm === 'task' && (
+        <NewTaskForm
+          projects={projects}
+          defaultProjectId={selectedProjectId}
+          onCreated={handleTaskCreated}
+          onCancel={() => setOpenForm(null)}
+        />
+      )}
+      {openForm === 'project' && (
+        <NewProjectForm onCreated={handleProjectCreated} onCancel={() => setOpenForm(null)} />
+      )}
       {error && (
         <div className="toast" role="alert">
           {error}
