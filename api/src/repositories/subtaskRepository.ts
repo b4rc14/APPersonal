@@ -68,3 +68,10 @@ export function deleteSubtask(id: string): boolean {
   const result = db.prepare('DELETE FROM subtasks WHERE id = ?').run(id);
   return result.changes > 0;
 }
+
+export function completeAllSubtasks(taskId: string, completedAt: string): void {
+  db.prepare('UPDATE subtasks SET completed_at = ? WHERE task_id = ? AND completed_at IS NULL').run(
+    completedAt,
+    taskId,
+  );
+}

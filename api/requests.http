@@ -133,3 +133,20 @@ DELETE {{baseUrl}}/subtasks/{{subtaskId}}
 
 ### 23. Borrar la tarea → 204 (y sus subtareas desaparecen con ella)
 DELETE {{baseUrl}}/tasks/{{taskId}}
+
+# =====================================================================
+# MARCAR UNA TAREA COMO COMPLETADA
+# =====================================================================
+
+### 24. Marcar la tarea como completada → 200 con progress 100
+# (si tiene subtareas, todas quedan hechas)
+PATCH {{baseUrl}}/tasks/{{taskId}}
+Content-Type: application/json
+
+{ "completed": true }
+
+### 25. Desmarcarla → 200 (sin subtareas vuelve a 0; con subtareas, desmarca alguna subtarea)
+PATCH {{baseUrl}}/tasks/{{taskId}}
+Content-Type: application/json
+
+{ "completed": false }

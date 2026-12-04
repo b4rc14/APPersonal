@@ -2,7 +2,7 @@ import type { Task } from '@appersonal/shared';
 import { db } from '../db';
 
 export type TaskChanges = Partial<
-  Pick<Task, 'title' | 'description' | 'projectId' | 'dueDate' | 'submissionLink'>
+  Pick<Task, 'title' | 'description' | 'projectId' | 'dueDate' | 'submissionLink' | 'completedAt'>
 >;
 
 type TaskRow = {
@@ -14,6 +14,7 @@ type TaskRow = {
   creation_date: string;
   due_date: string;
   submission_link: string | null;
+  completed_at: string | null;
 };
 
 function toTask(row: TaskRow): Task {
@@ -26,6 +27,7 @@ function toTask(row: TaskRow): Task {
     creationDate: row.creation_date,
     dueDate: row.due_date,
     submissionLink: row.submission_link ?? undefined,
+    completedAt: row.completed_at ?? undefined,
   };
 }
 
@@ -71,7 +73,7 @@ export function updateTask(id: string, changes: TaskChanges): Task | undefined {
   const updatedTask: Task = { ...oldTask, ...changes };
   db.prepare(
     `UPDATE tasks
-     SET title = ?, description = ?, project_id = ?, due_date = ?, submission_link = ?
+     SET title = ?, description = ?, project_id = ?, due_date = ?, submission_link = ?, completed_at = ?
      WHERE id = ?`,
   ).run(
     updatedTask.title,
@@ -79,6 +81,7 @@ export function updateTask(id: string, changes: TaskChanges): Task | undefined {
     updatedTask.projectId ?? null,
     updatedTask.dueDate,
     updatedTask.submissionLink ?? null,
+    updatedTask.completedAt ?? null,
     id,
   );
   return updatedTask;

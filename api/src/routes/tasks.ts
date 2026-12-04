@@ -1,9 +1,13 @@
 import { Router } from 'express';
-import { calculateProgress } from '@appersonal/shared';
+import { calculateTaskProgress } from '@appersonal/shared';
 import type { Task, TaskDetail, TaskSummary } from '@appersonal/shared';
 import { getCurrentUserId } from '../auth';
 import { findProjectById } from '../repositories/projectRepository';
-import { createSubtask, findSubtasksByTask } from '../repositories/subtaskRepository';
+import {
+  completeAllSubtasks,
+  createSubtask,
+  findSubtasksByTask,
+} from '../repositories/subtaskRepository';
 import {
   createTask,
   deleteTask,
@@ -20,7 +24,7 @@ function isValidDate(value: unknown): value is string {
 }
 
 function toSummary(task: Task): TaskSummary {
-  return { ...task, progress: calculateProgress(findSubtasksByTask(task.id)) };
+  return { ...task, progress: calculateTaskProgress(task, findSubtasksByTask(task.id)) };
 }
 
 tasksRouter.get('/', (req, res) => {
@@ -63,7 +67,7 @@ tasksRouter.post('/', (req, res) => {
 });
 
 tasksRouter.patch('/:id', (req, res) => {
-  const { title, description, projectId, dueDate, submissionLink } = req.body;
+  const { title, description, projectId, dueDate, submissionLink, completed } = req.body;
   const changes: TaskChanges = {};
 
   if (typeof title === 'string' && title.trim() !== '') changes.title = title.trim();
@@ -86,8 +90,12 @@ tasksRouter.patch('/:id', (req, res) => {
     changes.projectId = projectId;
   }
 
+  const now = new Date().toISOString();
+  if (completed === true) changes.completedAt = now;
+  if (completed === false) changes.completedAt = undefined;
   const task = updateTask(req.params.id, changes);
   if (!task) return res.status(404).json({ error: 'Task not found' });
+  if (completed === true) completeAllSubtasks(task.id, now);
   res.json(toSummary(task));
 });
 

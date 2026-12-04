@@ -57,3 +57,10 @@ export function createSubtask(taskId: string, title: string): Promise<Subtask> {
     body: JSON.stringify({ title }),
   });
 }
+
+export function setTaskCompleted(id: string, completed: boolean): Promise<TaskSummary> {
+  return request(`/tasks/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ completed }),
+  });
+}

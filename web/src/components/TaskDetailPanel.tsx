@@ -7,6 +7,7 @@ type TaskDetailPanelProps = {
   project: Project | undefined;
   onToggleSubtask: (subtaskId: string, completed: boolean) => void;
   onAddSubtask: (title: string) => Promise<void>;
+  onToggleTask: (taskId: string, completed: boolean) => void;
 };
 
 export function TaskDetailPanel({
@@ -14,6 +15,7 @@ export function TaskDetailPanel({
   project,
   onToggleSubtask,
   onAddSubtask,
+  onToggleTask,
 }: TaskDetailPanelProps) {
   if (!task) {
     return (
@@ -25,6 +27,8 @@ export function TaskDetailPanel({
 
   const doneCount = task.subtasks.filter((subtask) => subtask.completedAt).length;
   const percent = Math.round(task.progress);
+  const isDone = percent === 100;
+  const hasSubtasks = task.subtasks.length > 0;
 
   return (
     <section className="task-detail" aria-label="Detalle de la tarea">
@@ -52,6 +56,18 @@ export function TaskDetailPanel({
             </a>
           )}
         </p>
+        <label className={isDone ? 'task-done is-done' : 'task-done'}>
+          <input
+            type="checkbox"
+            checked={isDone}
+            disabled={isDone && hasSubtasks}
+            onChange={(event) => onToggleTask(task.id, event.target.checked)}
+          />
+          <span>{isDone ? 'Tarea completada' : 'Marcar como completada'}</span>
+          {isDone && hasSubtasks && (
+            <span className="task-done__hint">Para reabrirla, desmarca alguna subtarea</span>
+          )}
+        </label>
       </header>
 
       {task.description && <p className="task-detail__description">{task.description}</p>}

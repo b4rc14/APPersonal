@@ -7,6 +7,7 @@ export type Task = {
   creationDate: string;
   dueDate: string;
   submissionLink?: string;
+  completedAt?: string;
 };
 
 export type Subtask = {

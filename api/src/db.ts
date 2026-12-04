@@ -30,7 +30,8 @@ db.exec(`
     project_id      TEXT REFERENCES projects(id) ON DELETE SET NULL,
     creation_date   TEXT NOT NULL,
     due_date        TEXT NOT NULL,
-    submission_link TEXT
+    submission_link TEXT,
+    completed_at    TEXT
   );
   
   CREATE TABLE IF NOT EXISTS subtasks (
@@ -42,3 +43,8 @@ db.exec(`
     completed_at TEXT
   );
 `);
+
+const taskColumns = db.prepare('PRAGMA table_info(tasks)').all() as { name: string }[];
+if (!taskColumns.some((column) => column.name === 'completed_at')) {
+  db.exec('ALTER TABLE tasks ADD COLUMN completed_at TEXT');
+}

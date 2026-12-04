@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { Project, TaskDetail, TaskSummary } from '@appersonal/shared';
-import { createSubtask, getProjects, getTask, getTasks, setSubtaskCompleted } from './api/client';
+import {
+  createSubtask,
+  getProjects,
+  getTask,
+  getTasks,
+  setSubtaskCompleted,
+  setTaskCompleted,
+} from './api/client';
 import { NewProjectForm } from './components/NewProjectForm';
 import { NewTaskForm } from './components/NewTaskForm';
 import { Sidebar } from './components/Sidebar';
@@ -66,6 +73,15 @@ export function App() {
     setSelectedTaskId(null);
   }
 
+  async function handleToggleTask(taskId: string, completed: boolean) {
+    try {
+      await setTaskCompleted(taskId, completed);
+      reload();
+    } catch {
+      setError('No se ha podido guardar el cambio.');
+    }
+  }
+
   async function handleToggleSubtask(subtaskId: string, completed: boolean) {
     try {
       await setSubtaskCompleted(subtaskId, completed);
@@ -116,6 +132,7 @@ export function App() {
         project={projects.find((project) => project.id === visibleDetail?.projectId)}
         onToggleSubtask={handleToggleSubtask}
         onAddSubtask={handleAddSubtask}
+        onToggleTask={handleToggleTask}
       />
       {openForm === 'task' && (
         <NewTaskForm
