@@ -8,6 +8,8 @@ type TaskDetailPanelProps = {
   onToggleSubtask: (subtaskId: string, completed: boolean) => void;
   onAddSubtask: (title: string) => Promise<void>;
   onToggleTask: (taskId: string, completed: boolean) => void;
+  onDeleteTask: (task: TaskDetail) => void;
+  onDeleteSubtask: (subtaskId: string) => void;
 };
 
 export function TaskDetailPanel({
@@ -16,6 +18,8 @@ export function TaskDetailPanel({
   onToggleSubtask,
   onAddSubtask,
   onToggleTask,
+  onDeleteTask,
+  onDeleteSubtask,
 }: TaskDetailPanelProps) {
   if (!task) {
     return (
@@ -103,12 +107,27 @@ export function TaskDetailPanel({
                   <span className="subtask__weight">peso {subtask.weight}</span>
                 )}
               </label>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={`Eliminar la subtarea ${subtask.title}`}
+                onClick={() => onDeleteSubtask(subtask.id)}
+              >
+                ×
+              </button>
             </li>
           ))}
         </ul>
 
         <AddSubtaskForm key={task.id} onAdd={onAddSubtask} />
       </div>
+      <button
+        type="button"
+        className="button button--danger-ghost"
+        onClick={() => onDeleteTask(task)}
+      >
+        Eliminar tarea
+      </button>
     </section>
   );
 }

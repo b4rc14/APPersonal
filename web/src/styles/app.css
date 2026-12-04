@@ -539,3 +539,77 @@ a {
   color: var(--done);
   text-decoration: line-through;
 }
+
+.button--danger {
+  border: 0;
+  background: var(--urgent);
+  color: var(--bg);
+}
+
+.button--danger-ghost {
+  align-self: flex-start;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--urgent);
+  font-weight: 500;
+}
+
+.button--danger-ghost:hover {
+  border-color: var(--urgent);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--nav-active);
+  color: var(--urgent);
+}
+
+.project-row {
+  position: relative;
+}
+
+.project-row .project-button {
+  padding-right: 44px;
+}
+
+.project-row__delete {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  opacity: 0;
+}
+
+.project-row:hover .project-row__delete,
+.project-row__delete:focus-visible {
+  opacity: 1;
+}
+
+.subtasks__list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.subtasks__list .subtask {
+  flex: 1;
+}
+
+.modal__message {
+  margin: 0 0 20px;
+  line-height: 1.5;
+  color: var(--text-body);
+}

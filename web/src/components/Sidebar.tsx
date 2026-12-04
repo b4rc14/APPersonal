@@ -12,6 +12,7 @@ type SidebarProps = {
   onToggleTheme: () => void;
   onNewTask: () => void;
   onNewProject: () => void;
+  onDeleteProject: (project: Project) => void;
 };
 
 export function Sidebar({
@@ -23,6 +24,7 @@ export function Sidebar({
   onToggleTheme,
   onNewTask,
   onNewProject,
+  onDeleteProject,
 }: SidebarProps) {
   return (
     <nav className="sidebar" aria-label="Proyectos">
@@ -49,7 +51,7 @@ export function Sidebar({
           </button>
         </li>
         {projects.map((project) => (
-          <li key={project.id}>
+          <li key={project.id} className="project-row">
             <button
               type="button"
               className={
@@ -63,6 +65,14 @@ export function Sidebar({
                 {tasks.filter((task) => task.projectId === project.id).length}
               </span>
             </button>
+            <button
+              type="button"
+              className="icon-button project-row__delete"
+              aria-label={`Eliminar el proyecto ${project.name}`}
+              onClick={() => onDeleteProject(project)}
+            >
+              <TrashIcon />
+            </button>
           </li>
         ))}
       </ul>
@@ -73,5 +83,23 @@ export function Sidebar({
       <div className="sidebar__spacer" />
       <ThemeToggle theme={theme} onToggle={onToggleTheme} />
     </nav>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+    </svg>
   );
 }

@@ -7,7 +7,11 @@ import {
   getTasks,
   setSubtaskCompleted,
   setTaskCompleted,
+  deleteProject,
+  deleteSubtask,
+  deleteTask,
 } from './api/client';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { NewProjectForm } from './components/NewProjectForm';
 import { NewTaskForm } from './components/NewTaskForm';
 import { Sidebar } from './components/Sidebar';
@@ -15,6 +19,9 @@ import { TaskDetailPanel } from './components/TaskDetailPanel';
 import { TaskList } from './components/TaskList';
 import { useTheme } from './hooks/useTheme';
 const API_ERROR = 'No se puede conectar con la API.';
+
+type PendingDelete = { kind: 'task'; task: TaskDetail } | { kind: 'project'; project: Project };
+
 export function App() {
   const { theme, toggleTheme } = useTheme();
 
@@ -26,6 +33,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [dataVersion, setDataVersion] = useState(0);
   const [openForm, setOpenForm] = useState<'task' | 'project' | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const reload = () => setDataVersion((version) => version + 1);
 
   const visibleTasks = selectedProjectId
@@ -108,6 +116,32 @@ export function App() {
     setOpenForm(null);
     reload();
   }
+
+  async function handleDeleteSubtask(subtaskId: string) {
+    try {
+      await deleteSubtask(subtaskId);
+      reload();
+    } catch {
+      setError('No se ha podido eliminar la subtarea.');
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    try {
+      if (pendingDelete.kind === 'task') {
+        await deleteTask(pendingDelete.task.id);
+        setSelectedTaskId(null);
+      } else {
+        await deleteProject(pendingDelete.project.id);
+        if (selectedProjectId === pendingDelete.project.id) setSelectedProjectId(null);
+      }
+      reload();
+    } catch {
+      setError('No se ha podido eliminar.');
+    }
+    setPendingDelete(null);
+  }
   return (
     <div className="app">
       <Sidebar
@@ -119,6 +153,7 @@ export function App() {
         onToggleTheme={toggleTheme}
         onNewTask={() => setOpenForm('task')}
         onNewProject={() => setOpenForm('project')}
+        onDeleteProject={(project) => setPendingDelete({ kind: 'project', project })}
       />
       <TaskList
         title={selectedProject?.name ?? 'Todas las tareas'}
@@ -133,6 +168,8 @@ export function App() {
         onToggleSubtask={handleToggleSubtask}
         onAddSubtask={handleAddSubtask}
         onToggleTask={handleToggleTask}
+        onDeleteTask={(task) => setPendingDelete({ kind: 'task', task })}
+        onDeleteSubtask={handleDeleteSubtask}
       />
       {openForm === 'task' && (
         <NewTaskForm
@@ -144,6 +181,24 @@ export function App() {
       )}
       {openForm === 'project' && (
         <NewProjectForm onCreated={handleProjectCreated} onCancel={() => setOpenForm(null)} />
+      )}
+      {pendingDelete?.kind === 'task' && (
+        <ConfirmDialog
+          title="Eliminar tarea"
+          message={`¿Seguro que quieres eliminar «${pendingDelete.task.title}»? Se borrarán también sus subtareas. No se puede deshacer.`}
+          confirmLabel="Eliminar tarea"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
+      {pendingDelete?.kind === 'project' && (
+        <ConfirmDialog
+          title="Eliminar proyecto"
+          message={`¿Seguro que quieres eliminar «${pendingDelete.project.name}»? Sus tareas no se borran: se quedan sin proyecto.`}
+          confirmLabel="Eliminar proyecto"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setPendingDelete(null)}
+        />
       )}
       {error && (
         <div className="toast" role="alert">

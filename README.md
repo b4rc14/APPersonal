@@ -30,6 +30,8 @@ Es el primero de los 4 proyectos personales de portfolio previstos hasta junio d
 - Cada tarea se divide en **subtareas** (una checklist). **Las crea la IA** a través del MCP; desde la app, el usuario puede marcarlas como hechas, renombrarlas, borrarlas o añadir alguna (si la IA se equivoca o no hay una IA conectada).
 - El progreso, de 0 a 100 %, **lo calcula la app** a partir de las subtareas completadas (opcionalmente, con un peso por subtarea) y se muestra con una barra visual. El usuario no introduce porcentajes.
 - El estado (pendiente / en curso / completada) se deduce del progreso.
+- Cada tarea tiene un cuadro de **"Marcar como completada"**: sin subtareas, la pone al 100 %; con subtareas, marca como hechas todas las pendientes (y se desmarca solo al desmarcar alguna).
+- Borrar tareas (con sus subtareas), proyectos (sus tareas se quedan sin proyecto) y subtareas sueltas. Tareas y proyectos piden confirmación antes de borrar.
 - Vista general ordenada por fecha de entrega, con las entregas próximas resaltadas.
 - Vista de detalle de cada tarea, con su checklist de subtareas y el progreso.
 - Diseño pensado para pantalla grande (lista de tareas a un lado y detalle al otro), adaptable a pantallas pequeñas.
@@ -169,3 +171,6 @@ APPersonal/
 - **2026-11-11** — **El progreso lo calcula la app a partir de subtareas** (checklist), en lugar de un porcentaje introducido a mano. La IA no calcula el progreso (no ve el trabajo).
 - **2026-11-11** — **Las subtareas las crea la IA** (vía MCP); el usuario puede marcarlas, editarlas, borrarlas y añadir alguna desde la app. Por eso **el MCP se adelanta a la v2** y el escritorio con Tauri pasa a la v3. **La estimación del tiempo restante y el aviso de riesgo salen de la v1** y quedan para "Futuro", cuando la base esté hecha.
 - **2026-11-27** — **Desarrollo en etapas: primero uso personal, después amigos y familia, después público.** En la etapa personal no hay login ni cuentas; el usuario actual sale de `getCurrentUserId` (hoy, un usuario local fijo). Se mantiene `ownerId` en el modelo para no rehacer la base de datos al abrirla a otros.
+- **2026-12-01** — Interfaz: diseño de tres columnas (proyectos, tareas y detalle) con **modo claro y oscuro** (sigue al sistema y recuerda la elección). Se pasa directamente a React, sin maqueta previa en HTML puro.
+- **2026-12-04** — **Marcar una tarea como completada**: nuevo campo `completedAt` en `Task` (con migración de la base de datos). Sin subtareas → 100 %; con subtareas → marca todas las pendientes, y la tarea se reabre sola al desmarcar alguna subtarea.
+- **2026-12-04** — **Borrar** tareas, proyectos y subtareas desde la web. Al borrar un proyecto, sus tareas no se borran: se quedan sin proyecto.

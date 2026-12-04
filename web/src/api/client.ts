@@ -64,3 +64,15 @@ export function setTaskCompleted(id: string, completed: boolean): Promise<TaskSu
     body: JSON.stringify({ completed }),
   });
 }
+
+export function deleteTask(id: string): Promise<void> {
+  return request(`/tasks/${id}`, { method: 'DELETE' });
+}
+
+export function deleteProject(id: string): Promise<void> {
+  return request(`/projects/${id}`, { method: 'DELETE' });
+}
+
+export function deleteSubtask(id: string): Promise<void> {
+  return request(`/subtasks/${id}`, { method: 'DELETE' });
+}
